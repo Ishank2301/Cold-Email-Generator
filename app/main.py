@@ -246,7 +246,9 @@ class ColdEmailApp:
                         st.metric("Experience", exp)
 
                     # Skills tags
-                    skills = job.get("skills", [])
+                    skills = job.get("skills") or []
+                    if isinstance(skills, str):
+                        skills = [s.strip() for s in skills.split(",") if s.strip()]
                     if skills:
                         st.markdown("**Required Skills:**")
                         skill_cols = st.columns(min(len(skills), 5))
@@ -273,8 +275,7 @@ class ColdEmailApp:
                             mime="text/plain",
                         )
                     with col2:
-                        if st.button(f"📋 Copy", key=f"copy_{idx}"):
-                            st.toast("Email copied to clipboard!", icon="✅")
+                        st.caption("Use the copy control in the email block above.")
 
                     st.divider()
 

@@ -9,10 +9,9 @@ class Chain:
     def __init__(self):
         # Use Ollama instead of Groq
         self.llm = ChatOllama(
-            model="llama3", temperature=0  # or "llama3.2:3b" for faster responses
+            model=os.getenv("OLLAMA_MODEL", "llama3"), temperature=0
         )
 
-    # Crete a Personality for a job agent
     def extract_jobs(self, cleaned_text):
         prompt_extract = PromptTemplate.from_template("""
             ### SCRAPED TEXT FROM WEBSITE:

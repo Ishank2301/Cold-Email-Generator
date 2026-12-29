@@ -1,5 +1,10 @@
 # 📧 Cold Mail Generator for Service Companies
 
+**[Live Demo](https://ishank2301.github.io/Cold-Email-Generator/)**
+
+The browser edition matches skills in pasted job descriptions against your project list using JavaScript and creates an editable template. Copy or download the draft after review. It runs locally in the browser and sends no emails. The Python app below adds web scraping and LLM generation.
+
+
 An AI-powered cold email generation platform built using [Ollama](https://ollama.com?utm_source=chatgpt.com), [LangChain](https://www.langchain.com?utm_source=chatgpt.com), and [Streamlit](https://streamlit.io?utm_source=chatgpt.com).
 
 This application allows service-based companies to generate highly personalized cold emails by simply providing the URL of a company’s careers page.
@@ -96,228 +101,20 @@ Displayed in Streamlit UI
 
 ---
 
-# 📂 Project Structure
+## Local AI setup
 
-```text
-project/
-│
-├── app/
-│   ├── main.py
-│   ├── chains/
-│   ├── vectorstore/
-│   ├── scraper/
-│   └── utils/
-│
-├── portfolio/
-├── requirements.txt
-├── README.md
-└── .env
-```
-
----
-
-# ⚙️ Installation & Setup
-
-## 1. Clone the Repository
+Use Python 3.11 with a virtual environment and a running Ollama server. No API key is required. Use the optional shell variable `OLLAMA_MODEL` to change the default `llama3` model.
 
 ```bash
-git clone <your-repository-url>
-cd cold-email-generator
+git clone https://github.com/Ishank2301/Cold-Email-Generator.git
+cd Cold-Email-Generator
+python -m pip install -r requirements.txt
+ollama pull llama3
+python -m streamlit run app/main.py
 ```
 
----
+Replace the example entries in `app/resource/my_portfolio.csv` with verified projects before first use. The local app retrieves career pages, stores portfolio embeddings in Chroma and uses Ollama for generation. First use may download an embedding model. Review the example sender identity in `app/chains.py` before using any generated text. Run the URL scraper only on a trusted local machine.
 
-## 2. Create Virtual Environment (Recommended)
+## Browser demo
 
-### Windows
-
-```bash
-python -m venv venv
-venv\\Scripts\\activate
-```
-
-### macOS/Linux
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
----
-
-## 3. Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-# 🔑 Environment Variables
-
-Create a `.env` file inside the `app/` directory:
-
-```env
-GROQ_API_KEY=your_api_key_here
-```
-
-Get your API key from:
-
-[Groq Console](https://console.groq.com/keys?utm_source=chatgpt.com)
-
----
-
-# ▶️ Run the Application
-
-```bash
-streamlit run app/main.py
-```
-
-The application will start locally and open in your browser.
-
----
-
-# 📸 Screenshots
-
-## Application UI
-
-```text
-[ Add your application screenshot here ]
-```
-
-## Architecture Diagram
-
-```text
-[ Add your architecture diagram here ]
-```
-
----
-
-# 🔍 How It Works
-
-## Step 1 — Career Page Scraping
-
-The user provides a company careers page URL.
-
-Example:
-
-```text
-https://jobs.nike.com
-```
-
-The application extracts available job postings and job descriptions.
-
----
-
-## Step 2 — Job Understanding
-
-The extracted content is processed using an LLM to identify:
-
-* required skills
-* experience
-* technologies
-* business needs
-
----
-
-## Step 3 — Semantic Portfolio Matching
-
-Relevant portfolio projects are retrieved using embeddings and vector similarity search.
-
-This ensures the generated email contains highly relevant project references.
-
----
-
-## Step 4 — Personalized Email Generation
-
-The LLM generates a cold outreach email tailored specifically to the target company and role.
-
-Example outputs include:
-
-* hiring assistance proposals
-* dedicated engineering team offers
-* software development service pitches
-
----
-
-# 🧩 Example Workflow
-
-```text
-Input:
-Nike Careers Page URL
-
-Detected Role:
-Principal Software Engineer
-
-Retrieved Portfolio:
-- AI Analytics Dashboard
-- Enterprise ERP Platform
-- Cloud Migration System
-
-Generated Output:
-Personalized cold outreach email
-```
-
----
-
-# 💡 Future Improvements
-
-* Multi-company outreach campaigns
-* CRM integrations
-* LinkedIn profile enrichment
-* Email personalization scoring
-* AI-generated follow-up sequences
-* Multi-agent workflow orchestration
-* Email deliverability optimization
-* Automated lead scraping
-
----
-
-# 🛠️ Recommended Enhancements
-
-You can further improve this project by integrating:
-
-* [Qdrant](https://qdrant.tech?utm_source=chatgpt.com) for scalable vector search
-* [LlamaIndex](https://www.llamaindex.ai?utm_source=chatgpt.com) for advanced retrieval pipelines
-* [LangGraph](https://www.langchain.com/langgraph?utm_source=chatgpt.com) for agentic workflows
-* [PostgreSQL](https://www.postgresql.org?utm_source=chatgpt.com) for structured storage
-
----
-
-# 📚 Learning Outcomes
-
-This project demonstrates practical implementation of:
-
-* Large Language Models (LLMs)
-* Retrieval-Augmented Generation (RAG)
-* Semantic Search
-* Vector Databases
-* Prompt Engineering
-* AI-Powered Automation
-* Personalized Content Generation
-
----
-
-# 📜 License
-
-Copyright (C) Codebasics Inc. All rights reserved.
-
-This project is licensed under the MIT License.
-
-## Additional Terms
-
-* Commercial usage is prohibited without prior written permission from the author.
-* Attribution must be included in all copies or substantial portions of the software.
-
----
-
-# 🙌 Acknowledgements
-
-Special thanks to:
-
-* [Codebasics](https://codebasics.io?utm_source=chatgpt.com)
-* [LangChain](https://www.langchain.com?utm_source=chatgpt.com)
-* [Ollama](https://ollama.com?utm_source=chatgpt.com)
-* [Streamlit](https://streamlit.io?utm_source=chatgpt.com)
-
-for providing the tools and ecosystem that made this project possible.
+Run `python -m http.server 8080 --directory demo` from this repository and open [localhost:8080](http://localhost:8080). Test matching and validation with `node --test draft.test.mjs`. GitHub Pages serves the contents of `demo/`. No build or environment variables are required.
