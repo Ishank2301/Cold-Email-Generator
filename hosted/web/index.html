@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; object-src 'none'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Draft a project introduction</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <header><b>Cold mail studio</b><a href="https://github.com/Ishank2301/Cold-Email-Generator">Source code ↗</a></header>
+  <main>
+    <h1>Draft a project introduction</h1>
+    <p>Paste a hiring brief and match it to your portfolio. Draft email sends these fields to the server. Only daily usage totals are stored. No email is sent.</p>
+    <div class="grid">
+      <form>
+        <div class="actions"><button class="alt" type="reset">Clear</button></div>
+        <label>Company<input id="company" required maxlength="80"></label>
+        <label>Role<input id="role" required maxlength="100"></label>
+        <label>Job description<textarea id="brief" required rows="4" maxlength="15000"></textarea></label>
+        <label>Your name or team<input id="sender" required maxlength="80"></label>
+        <label>Projects, one per line<textarea id="projects" rows="5" maxlength="5000" placeholder="Name | skills | optional HTTPS link"></textarea></label>
+        <small>Use a vertical bar between the project name, skills and optional link. Example<br>Retail dashboard | SQL, Python</small>
+        <button>Draft email</button>
+        <p id="status" role="status"></p>
+      </form>
+      <section>
+        <h2>Review your email</h2>
+        <label>Subject<input id="subject" maxlength="240"></label>
+        <label>Message<textarea id="message" rows="14" maxlength="15000"></textarea></label>
+        <div class="actions"><button id="copy" class="alt">Copy text</button><button id="save">Download TXT</button></div>
+        <p role="status" id="copyStatus"></p>
+      </section>
+    </div>
+    <footer>The API ranks projects by keyword overlap and uses a template. The optional local Streamlit app uses Ollama for job extraction and generation. Verify all claims and links before using the draft.</footer>
+  </main>
+</body>
+</html>

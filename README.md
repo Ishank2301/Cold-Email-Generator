@@ -1,6 +1,13 @@
 # 📧 Cold Mail Generator for Service Companies
 
-**[Live Demo](https://ishank2301.github.io/Cold-Email-Generator/)**
+**[Live Demo](https://ishank-brief-studio.vercel.app/) · [API health](https://ishank-brief-studio.vercel.app/api/health)**
+
+The API ranks project skills against a pasted job description and prepares an editable template. URL ingestion and Ollama generation require the separate local installation. No email is sent. The hosted service saves only daily usage counts in PostgreSQL. Use non-sensitive inputs. From `hosted/`, run `python -m pip install -r requirements.txt`, set a dedicated server-side `DATABASE_URL` with TLS and run `python -m uvicorn main:app`. Deploy this directory to Vercel as FastAPI with an isolated database per environment.
+
+### Offline edition and local stack
+
+
+**[Original offline edition](https://ishank2301.github.io/Cold-Email-Generator/)**
 
 The browser edition matches skills in pasted job descriptions against your project list using JavaScript and creates an editable template. Copy or download the draft after review. It runs locally in the browser and sends no emails. The Python app below adds web scraping and LLM generation.
 
