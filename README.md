@@ -7,7 +7,7 @@ The API ranks project skills against a pasted job description and prepares an ed
 ### Offline edition and local stack
 
 
-**[Original offline edition](https://ishank2301.github.io/Cold-Email-Generator/)**
+**Local offline edition**
 
 The browser edition matches skills in pasted job descriptions against your project list using JavaScript and creates an editable template. Copy or download the draft after review. It runs locally in the browser and sends no emails. The Python app below adds web scraping and LLM generation.
 
