@@ -4,10 +4,18 @@
 
 The API ranks project skills against a pasted job description and prepares an editable template. URL ingestion and Ollama generation require the separate local installation. No email is sent. The hosted service saves only daily usage counts in PostgreSQL. Use non-sensitive inputs. From `hosted/`, run `python -m pip install -r requirements.txt`, set a dedicated server-side `DATABASE_URL` with TLS and run `python -m uvicorn main:app`. Deploy this directory to Vercel as FastAPI with an isolated database per environment.
 
-### Offline edition and local stack
+## Next-stage engineering plan
 
+[Engineering roadmap](ROADMAP.md) · Planned work and release criteria
 
-**Local offline edition**
+1. **Hardening.** Fix the local CSV startup failure, stale portfolio indexing and sample sender identity.
+2. **Infrastructure and CI/CD.** Separate public drafting from the local ingestion worker and test both release paths.
+3. **Observability and benchmarks.** Measure retrieval accuracy, extraction success, latency and model usage with redacted events.
+4. **Feature expansion.** Add evidence-linked drafts and reviewed feedback with no automatic sending.
+
+## Offline edition and local stack
+
+The previous Pages URL redirects to the hosted service. The local browser build below runs separately.
 
 The browser edition matches skills in pasted job descriptions against your project list using JavaScript and creates an editable template. Copy or download the draft after review. It runs locally in the browser and sends no emails. The Python app below adds web scraping and LLM generation.
 
@@ -96,7 +104,7 @@ Displayed in Streamlit UI
 
 ## Embeddings & Retrieval
 
-* Vector Database (ChromaDB / FAISS)
+* Persistent ChromaDB collection
 * Semantic Search
 * Retrieval-Augmented Generation (RAG)
 
@@ -109,6 +117,8 @@ Displayed in Streamlit UI
 ---
 
 ## Local AI setup
+
+**Known local startup issue.** `app/main.py` calls `Portfolio()` without a CSV argument. In `app/portfolio.py`, the constructor resolves `self.file_path` but passes the original argument to pandas. Until fixed, change `pd.read_csv(file_path)` to `pd.read_csv(self.file_path)` in your local checkout before starting Streamlit. The hosted draft endpoint does not use this class.
 
 Use Python 3.11 with a virtual environment and a running Ollama server. No API key is required. Use the optional shell variable `OLLAMA_MODEL` to change the default `llama3` model.
 
@@ -124,4 +134,4 @@ Replace the example entries in `app/resource/my_portfolio.csv` with verified pro
 
 ## Browser demo
 
-Run `python -m http.server 8080 --directory demo` from this repository and open [localhost:8080](http://localhost:8080). Test matching and validation with `node --test draft.test.mjs`. GitHub Pages serves the contents of `demo/`. No build or environment variables are required.
+Run `python -m http.server 8080 --directory demo` from this repository and open [localhost:8080](http://localhost:8080). Test matching and validation with `node --test draft.test.mjs`. No build or environment variables are required.
