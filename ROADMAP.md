@@ -8,9 +8,9 @@ The following work is planned. Complete each phase’s acceptance checks before 
 
 ## Phase 1 · Immediate hardening and technical debt
 
-- [ ] In `app/portfolio.py`, read the resolved `self.file_path` so the default `Portfolio()` call in `app/main.py` loads the packaged CSV. Validate the Techstack and Links columns and handle an empty file explicitly.
-- [ ] Replace the collection-count shortcut with a versioned import and stable project IDs. Test adding, editing and removing rows. Invalidate cached resources when the approved portfolio changes.
-- [ ] Replace the fixed sender in `app/chains.py` with a reviewed profile. Validate extracted job fields before matching. Limit fetch time, redirects and response size to an approved set of public careers sites.
+- [x] In `app/portfolio.py`, read the resolved `self.file_path` so the default `Portfolio()` call in `app/main.py` loads the packaged CSV. Validate the Techstack and Links columns and handle an empty file explicitly.
+- [x] Replace the collection-count shortcut with a versioned import and stable project IDs. Test adding, editing and removing rows. Invalidate cached resources when the approved portfolio changes.
+- [x] Replace the fixed sender in `app/chains.py` with a reviewed profile. Validate extracted job fields before matching. Limit fetch time, redirects and response size to an approved set of public careers sites.
 
 **Acceptance** A fresh local install initializes with the default CSV. Editing one row replaces its old link. Malformed extraction yields a recoverable message. Generated drafts contain only the selected identity and approved project links.
 

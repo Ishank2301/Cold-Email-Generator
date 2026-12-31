@@ -8,7 +8,7 @@ The API ranks project skills against a pasted job description and prepares an ed
 
 [Engineering roadmap](ROADMAP.md) · Planned work and release criteria
 
-1. **Hardening.** Fix the local CSV startup failure, stale portfolio indexing and sample sender identity.
+1. **Hardening.** The packaged CSV loads by default. Its content selects a versioned Chroma collection. Add a unique ProjectID column for duplicate stacks.
 2. **Infrastructure and CI/CD.** Separate public drafting from the local ingestion worker and test both release paths.
 3. **Observability and benchmarks.** Measure retrieval accuracy, extraction success, latency and model usage with redacted events.
 4. **Feature expansion.** Add evidence-linked drafts and reviewed feedback with no automatic sending.
@@ -118,7 +118,7 @@ Displayed in Streamlit UI
 
 ## Local AI setup
 
-**Known local startup issue.** `app/main.py` calls `Portfolio()` without a CSV argument. In `app/portfolio.py`, the constructor resolves `self.file_path` but passes the original argument to pandas. Until fixed, change `pd.read_csv(file_path)` to `pd.read_csv(self.file_path)` in your local checkout before starting Streamlit. The hosted draft endpoint does not use this class.
+**Local input policy.** Use direct HTTPS HTML pages on jobs.nike.com, careers.microsoft.com, jobs.lever.co or boards.greenhouse.io. Redirects are disabled. Responses are capped at 1 MB. Ollama extracts job details. Drafts use validated fields and the reviewed signature. Run python -m unittest test_review to check these rules.
 
 Use Python 3.11 with a virtual environment and a running Ollama server. No API key is required. Use the optional shell variable `OLLAMA_MODEL` to change the default `llama3` model.
 
@@ -130,7 +130,7 @@ ollama pull llama3
 python -m streamlit run app/main.py
 ```
 
-Replace the example entries in `app/resource/my_portfolio.csv` with verified projects before first use. The local app retrieves career pages, stores portfolio embeddings in Chroma and uses Ollama for generation. First use may download an embedding model. Review the example sender identity in `app/chains.py` before using any generated text. Run the URL scraper only on a trusted local machine.
+Replace the example entries in `app/resource/my_portfolio.csv` with verified projects before first use. The local app retrieves career pages, stores portfolio embeddings in Chroma and uses Ollama for generation. First use may download an embedding model. Enter your sender identity and confirm your project list before drafting. Old collections stay local until retired by the operator. Run the URL scraper only on a trusted local machine.
 
 ## Browser demo
 

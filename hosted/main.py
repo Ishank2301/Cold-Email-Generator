@@ -51,6 +51,11 @@ def terms(text):
 
 @app.post("/api/draft")
 def draft(data: Input):
+    if any(not text.strip() for text in (data.sender, data.company, data.role, data.brief)):
+        raise HTTPException(422, "Complete the sender, company, role and brief.")
+    if any(len(value.splitlines()) != 1 or value != value.strip("\r\n")
+           for value in (data.sender, data.company, data.role)):
+        raise HTTPException(422, "Enter one line per sender, company and role.")
     wanted = terms(data.role + " " + data.brief)
     projects = []
     for idx, line in enumerate(data.projects.splitlines(), 1):

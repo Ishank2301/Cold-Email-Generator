@@ -1,11 +1,11 @@
 import streamlit as st
-from langchain_community.document_loaders import WebBaseLoader
+from review import careers_text, draft, HOSTS
 from typing import List, Dict, Optional
 import logging
 from datetime import datetime
 import time
 from chains import Chain
-from portfolio import Portfolio
+from portfolio import DEFAULT, Portfolio
 from utils import clean_text
 
 # Configure logging
@@ -30,7 +30,6 @@ class ColdEmailApp:
     def __init__(self):
         """Initialize the application with required components."""
         self.setup_page_config()
-        self.initialize_components()
 
     @staticmethod
     def setup_page_config():
@@ -43,16 +42,16 @@ class ColdEmailApp:
         )
 
     @st.cache_resource
-    def initialize_components(_self):
+    def initialize_components(_self, snapshot: bytes):
         """Initialize and cache LLM chain and portfolio components."""
         try:
             chain = Chain()
-            portfolio = Portfolio()
+            portfolio = Portfolio(snapshot=snapshot)
             portfolio.load_portfolio()
             logger.info("Successfully initialized application components")
             return chain, portfolio
         except Exception as e:
-            logger.error(f"Failed to initialize components: {str(e)}")
+            logger.error("Draft workflow failed")
             raise
 
     @staticmethod
@@ -68,21 +67,9 @@ class ColdEmailApp:
             Cleaned text content or None if failed
         """
         try:
-            logger.info(f"Loading URL: {url}")
-            loader = WebBaseLoader([url])
-            page_data = loader.load()
-
-            if not page_data:
-                logger.warning(f"No data loaded from URL: {url}")
-                return None
-
-            raw_content = page_data[0].page_content
-            cleaned_content = clean_text(raw_content)
-            logger.info(f"Successfully processed URL: {url}")
-            return cleaned_content
-
-        except Exception as e:
-            logger.error(f"Error loading URL {url}: {str(e)}")
+            return clean_text(careers_text(url))
+        except Exception:
+            logger.warning("Unable to retrieve the careers page")
             return None
 
     # Render Sidebar in Streamlit
@@ -101,7 +88,7 @@ class ColdEmailApp:
             ---
             
             **Tech Stack:**
-            - LangChain + Ollama/Groq
+            - LangChain + Ollama
             - Streamlit
             - Vector Embeddings
             - Web Scraping
@@ -140,6 +127,9 @@ class ColdEmailApp:
         Perfect for business development, sales outreach, and recruitment.
         """)
 
+        sender = st.text_input("Sender name or organization")
+        approved = st.checkbox("I reviewed the sender and projects in app/resource/my_portfolio.csv.")
+        st.caption("Direct HTTPS pages only · " + ", ".join(sorted(HOSTS)))
         # Input section
         col1, col2 = st.columns([3, 1])
 
@@ -148,7 +138,7 @@ class ColdEmailApp:
                 "🔗 Enter Job Posting URL",
                 value="https://jobs.nike.com/job/R-33460",
                 placeholder="https://company.com/careers/job-posting",
-                help="Paste the URL of any job posting or career page",
+                help="Use an approved careers site without redirects",
             )
 
         with col2:
@@ -162,7 +152,7 @@ class ColdEmailApp:
         with st.expander("📌 Example URLs"):
             example_urls = [
                 "https://jobs.nike.com/job/R-33460",
-                "https://www.google.com/about/careers/applications/",
+                "https://jobs.lever.co/",
                 "https://careers.microsoft.com/",
             ]
             for url in example_urls:
@@ -176,9 +166,12 @@ class ColdEmailApp:
                 )
                 return
 
-            self.process_url(url_input, chain, portfolio)
+            if not approved or not sender.strip():
+                st.warning("Review the sender and portfolio before generating.")
+                return
+            self.process_url(url_input, chain, portfolio, sender)
 
-    def process_url(self, url: str, chain: Chain, portfolio: Portfolio):
+    def process_url(self, url: str, chain: Chain, portfolio: Portfolio, sender: str):
         """
         Process URL and generate cold emails.
 
@@ -240,7 +233,7 @@ class ColdEmailApp:
                     # Job header
                     col1, col2 = st.columns([3, 1])
                     with col1:
-                        st.markdown(f"### Email {idx}: {job.get('role', 'Position')}")
+                        st.text(f"Email {idx}: {job.get('role', 'Position')}")
                     with col2:
                         exp = job.get("experience", "N/A")
                         st.metric("Experience", exp)
@@ -254,12 +247,12 @@ class ColdEmailApp:
                         skill_cols = st.columns(min(len(skills), 5))
                         for i, skill in enumerate(skills[:5]):
                             with skill_cols[i]:
-                                st.markdown(f"`{skill}`")
+                                st.text(skill)
 
                     # Generate email with loading
                     with st.spinner(f"✍️ Generating personalized email {idx}..."):
                         links = portfolio.query_links(skills)
-                        email = chain.write_mail(job, links)
+                        email = draft(job, links, sender)
 
                     # Display email
                     st.markdown("**Generated Email:**")
@@ -287,15 +280,15 @@ class ColdEmailApp:
             st.success(f"🎉 Successfully generated {len(jobs)} personalized email(s)!")
 
         except Exception as e:
-            logger.error(f"Error processing URL: {str(e)}", exc_info=True)
-            st.error(f"❌ An error occurred: {str(e)}")
+            logger.error("Draft workflow failed")
+            st.error("Check the sender, job page and Ollama connection, then retry.")
             st.info("💡 Try a different URL or check your internet connection.")
 
     def run(self):
         """Main application entry point."""
         try:
             # Initialize components
-            chain, portfolio = self.initialize_components()
+            chain, portfolio = self.initialize_components(DEFAULT.read_bytes())
 
             # Render UI
             self.render_sidebar()
@@ -316,7 +309,7 @@ class ColdEmailApp:
             )
 
         except Exception as e:
-            logger.critical(f"Critical error in application: {str(e)}", exc_info=True)
+            logger.critical("Draft workflow failed")
             st.error(
                 "💥 Application failed to initialize. Please check logs and restart."
             )
