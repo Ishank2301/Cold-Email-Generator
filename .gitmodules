@@ -1,0 +1,4 @@
+[submodule "Cold-Email-Generator"]
+    path = Cold-Email-Generator
+    url = https://github.com/Ishank2301/Cold-Email-Generator.git
+    update = none
