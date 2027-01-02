@@ -135,3 +135,13 @@ Replace the example entries in `app/resource/my_portfolio.csv` with verified pro
 ## Browser demo
 
 Run `python -m http.server 8080 --directory demo` from this repository and open [localhost:8080](http://localhost:8080). Test matching and validation with `node --test draft.test.mjs`. No build or environment variables are required.
+
+## Container and delivery
+
+Set `DB_PASSWORD` to a disposable random hex string. The API uses a temporary PostgreSQL instance on an isolated network. The hosted draft route accepts pasted text only. The isolated Streamlit profile cannot fetch public careers pages. Run `python package_api.py ../release` to prepare an empty Vercel directory. For private use, run `docker compose --profile private up --build streamlit`. The separate internal model network cannot reach the internet. Provision approved offline model weights first. Do not enable remote ingestion without a dedicated outbound allowlist. Never share private model or Chroma volumes with the public API.
+
+Run `docker compose up --build --wait api` then `python check_release.py http://127.0.0.1:8000`. Set `APP_PORT` to change the loopback port. The API runs as UID 10001 with a read-only filesystem. `docker compose down` keeps named volumes.
+
+The Verified delivery workflow runs checks on pull requests and the default branch. Only the allowlisted release is archived. To enable the gated deployment job, configure repository variables `VERCEL_PROJECT_ID` and `VERCEL_ORG_ID` and the production environment secret `VERCEL_TOKEN`. Leave them unset for CLI releases. Never put provider credentials in the image or build artifact.
+
+Use the workflow's downloaded release directory for CLI deployment. Run `vercel deploy` there, verify the preview and deploy the same files with `vercel deploy --prod` to use production settings. For rollback, select the previous verified production deployment in Vercel and restore the entire release. Do not mix assets across versions.

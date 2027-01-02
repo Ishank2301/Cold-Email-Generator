@@ -1,0 +1,14 @@
+**
+!package_api.py
+!hosted/main.py
+!hosted/vercel.json
+!hosted/requirements.txt
+!hosted/web/index.html
+!hosted/web/app.mjs
+!hosted/web/style.css
+
+!app/*.py
+!private-requirements.txt
+**/__pycache__
+**/.env*
+**/*.pyc
